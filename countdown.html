@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>T̸̢H̵E̷ ̶E̴V̸E̶N̷T̴</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#070708;
+    --ink:#f4f1e8;
+    --blood:#ff2d2d;
+    --acid:#c6ff00;
+    --dim:#5a5a5e;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%;background:var(--bg);color:var(--ink);overflow:hidden;font-family:'JetBrains Mono',monospace;cursor:crosshair}
+
+  /* film grain + scanlines */
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:50;mix-blend-mode:overlay;opacity:.07;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    animation:grain .4s steps(2) infinite;
+  }
+  body::after{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:51;
+    background:repeating-linear-gradient(0deg,rgba(0,0,0,0) 0px,rgba(0,0,0,0) 2px,rgba(0,0,0,.25) 3px,rgba(0,0,0,0) 4px);
+    opacity:.4;
+  }
+  @keyframes grain{0%{transform:translate(0,0)}50%{transform:translate(-6px,4px)}100%{transform:translate(4px,-3px)}}
+
+  .stage{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;z-index:10}
+
+  .kicker{
+    font-size:clamp(.7rem,2vw,1rem);letter-spacing:.6em;text-transform:uppercase;color:var(--blood);
+    margin-bottom:22px;padding-left:.6em;animation:flick 3.5s infinite;
+  }
+  @keyframes flick{0%,97%,100%{opacity:1}98%{opacity:.2}99%{opacity:.8}}
+
+  .clock{display:flex;gap:clamp(10px,3vw,46px);align-items:flex-start}
+  .unit{display:flex;flex-direction:column;align-items:center;min-width:clamp(60px,16vw,150px)}
+  .num{
+    font-family:'Anton',sans-serif;font-size:clamp(3.4rem,15vw,11rem);line-height:.85;
+    text-shadow:0 0 26px rgba(255,45,45,.25);
+    position:relative;
+  }
+  .label{font-size:clamp(.55rem,1.6vw,.85rem);letter-spacing:.35em;text-transform:uppercase;color:var(--dim);margin-top:14px}
+  .colon{font-family:'Anton',sans-serif;font-size:clamp(2.4rem,11vw,8rem);color:var(--blood);line-height:.95;animation:pulse 1s steps(2) infinite}
+  @keyframes pulse{50%{opacity:.15}}
+
+  .headline{
+    margin-top:46px;font-family:'Anton',sans-serif;text-transform:uppercase;
+    font-size:clamp(1.6rem,6vw,4.2rem);letter-spacing:.04em;line-height:.95;
+  }
+  .sub{margin-top:18px;max-width:620px;font-size:clamp(.75rem,2vw,1rem);color:var(--dim);letter-spacing:.05em;line-height:1.7}
+  .sub b{color:var(--acid)}
+
+  /* glitch */
+  .glitch{position:relative}
+  .glitch::before,.glitch::after{content:attr(data-t);position:absolute;inset:0;}
+  .glitch::before{color:var(--blood);clip-path:inset(0 0 55% 0);transform:translate(-3px,-2px);opacity:.85}
+  .glitch::after{color:#00e5ff;clip-path:inset(55% 0 0 0);transform:translate(3px,2px);opacity:.7}
+
+  .seal{position:fixed;bottom:20px;left:0;right:0;text-align:center;font-size:.62rem;letter-spacing:.4em;color:var(--dim);z-index:10;text-transform:uppercase}
+
+  /* FROZEN end-state */
+  .frozen .colon{animation:none;opacity:.15}
+  .frozen .num{color:var(--blood);text-shadow:0 0 50px rgba(255,45,45,.6);animation:shake .12s infinite}
+  @keyframes shake{0%{transform:translate(1px,0)}25%{transform:translate(-1px,1px)}50%{transform:translate(1px,-1px)}75%{transform:translate(-1px,0)}}
+
+  .overlay{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;
+    background:radial-gradient(circle at center,rgba(255,45,45,.12),var(--bg) 70%);z-index:40;text-align:center;padding:24px}
+  .overlay.show{display:flex;animation:fadein 1.2s ease}
+  @keyframes fadein{from{opacity:0}to{opacity:1}}
+  .overlay h1{font-family:'Anton',sans-serif;font-size:clamp(2.4rem,11vw,7rem);text-transform:uppercase;letter-spacing:.02em;line-height:.9}
+  .overlay p{margin-top:24px;color:var(--acid);font-size:clamp(.8rem,2.4vw,1.2rem);letter-spacing:.3em;text-transform:uppercase}
+  .overlay small{margin-top:40px;color:var(--dim);font-size:.7rem;letter-spacing:.3em}
+</style>
+</head>
+<body>
+  <div class="stage" id="stage">
+    <div class="kicker">⚠ CLASSIFIED // INITIATING SEQUENCE ⚠</div>
+    <div class="clock" id="clock">
+      <div class="unit"><span class="num" id="d">00</span><span class="label">Days</span></div>
+      <span class="colon">:</span>
+      <div class="unit"><span class="num" id="h">00</span><span class="label">Hours</span></div>
+      <span class="colon">:</span>
+      <div class="unit"><span class="num" id="m">00</span><span class="label">Minutes</span></div>
+      <span class="colon">:</span>
+      <div class="unit"><span class="num" id="s">00</span><span class="label">Seconds</span></div>
+    </div>
+    <div class="headline glitch" id="headline" data-t="UNTIL EVERYTHING CHANGES">UNTIL EVERYTHING CHANGES</div>
+    <div class="sub" id="sub">A sequence has been triggered for <b>JUNE 20</b>. There is no cancelling it. There is no stopping it. There is only the waiting. Tell no one.</div>
+  </div>
+
+  <div class="overlay" id="overlay">
+    <h1 class="glitch" data-t="GOTCHA">GOTCHA</h1>
+    <p>you really sat here and watched this 💀</p>
+    <small>— with love, from your best friend</small>
+  </div>
+
+  <div class="seal">PROTOCOL 06·20 — UNAUTHORIZED VIEWING IS A VIBE</div>
+
+<script>
+  // Target: June 20th, 2026 — local time
+  const target = new Date(new Date().getFullYear(), 5, 20, 0, 0, 0).getTime();
+  const adjusted = target < Date.now() ? new Date(new Date().getFullYear()+1,5,20).getTime() : target;
+
+  const $ = id => document.getElementById(id);
+  const pad = n => String(n).padStart(2,'0');
+  const lines = [
+    "There is no cancelling it. There is no stopping it. There is only the waiting. Tell no one.",
+    "Do not refresh. Refreshing accelerates it. Probably.",
+    "Your participation has been logged. Resistance is adorable.",
+    "The committee thanks you for your continued attendance."
+  ];
+  let li = 0;
+
+  function tick(){
+    const now = Date.now();
+    let diff = adjusted - now;
+
+    if(diff <= 0){
+      // FROZEN: it "stops" and never resolves
+      document.body.classList.add('frozen');
+      $('d').textContent="00";$('h').textContent="00";$('m').textContent="00";$('s').textContent="00";
+      $('headline').setAttribute('data-t','THE MOMENT IS NOW');
+      $('headline').textContent='THE MOMENT IS NOW';
+      $('sub').innerHTML='Stand by. <b>Stand by.</b> Stand by. Stand by. Do not move.';
+      // after a beat, reveal the troll
+      setTimeout(()=>$('overlay').classList.add('show'), 4000);
+      return;
+    }
+
+    const d = Math.floor(diff/86400000); diff%=86400000;
+    const h = Math.floor(diff/3600000); diff%=3600000;
+    const m = Math.floor(diff/60000); diff%=60000;
+    const s = Math.floor(diff/1000);
+    $('d').textContent=pad(d);$('h').textContent=pad(h);$('m').textContent=pad(m);$('s').textContent=pad(s);
+    requestAnimationFrame(tick);
+  }
+  tick();
+
+  // rotate the ominous subtext every 8s (only while counting)
+  setInterval(()=>{
+    if(document.body.classList.contains('frozen'))return;
+    li=(li+1)%lines.length;
+    $('sub').innerHTML='A sequence has been triggered for <b>JUNE 20</b>. '+lines[li];
+  },8000);
+
+  // random glitch jitter on the numbers
+  setInterval(()=>{
+    if(document.body.classList.contains('frozen'))return;
+    const nums=document.querySelectorAll('.num');
+    const t=nums[Math.floor(Math.random()*nums.length)];
+    t.style.transform='translate('+(Math.random()*6-3)+'px,'+(Math.random()*4-2)+'px) skewX('+(Math.random()*4-2)+'deg)';
+    setTimeout(()=>t.style.transform='',90);
+  },1700);
+</script>
+</body>
+</html>
